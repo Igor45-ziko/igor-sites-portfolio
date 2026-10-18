@@ -1,0 +1,19 @@
+{
+  "name": "Игорь",
+  "siteUrl": "https://igor45-ziko.github.io/igor-sites-portfolio/",
+  "base": "/igor-sites-portfolio/",
+  "description": "Игорь — разработчик сайтов для мастеров и малого бизнеса. Лендинги, сайты-визитки и каталоги. Шесть открытых демонстрационных проектов.",
+  "contacts": {
+    "telegram": null,
+    "email": "bugor781@gmail.com",
+    "phone": null,
+    "max": null,
+    "vk": null
+  },
+  "prices": {
+    "landing": null,
+    "business": null,
+    "catalog": null
+  },
+  "priceNote": "Обсуждается после ознакомления с задачей"
+}

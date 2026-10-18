@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "svoi-srez",
+    "title": "СВОЙ СРЕЗ",
+    "branch": "main",
+    "sourcePath": ".",
+    "commit": "1377c51eebcffdad991c0f656a2c9717597a4b13"
+  },
+  {
+    "slug": "motornaya",
+    "title": "МОТОРНАЯ",
+    "branch": "motornaya-auto-service",
+    "sourcePath": "motornaya-auto-service",
+    "commit": "db4ac3cf2045bfcb7f21b2bf854966d5f05e5eb0"
+  },
+  {
+    "slug": "gorodskoy-dom",
+    "title": "ГОРОДСКОЙ ДОМ",
+    "branch": "gorodskoy-dom-hotel",
+    "sourcePath": "gorodskoy-dom-hotel",
+    "commit": "fc55c98e5e0d51db40497dd2a087da5c8cae1e12"
+  },
+  {
+    "slug": "liniya-doma",
+    "title": "ЛИНИЯ ДОМА",
+    "branch": "liniya-doma-furniture",
+    "sourcePath": "liniya-doma-furniture",
+    "commit": "23d4e920709d77df10dead7cb77a85ff5ce98615"
+  },
+  {
+    "slug": "maria-orlova",
+    "title": "МАРИЯ ОРЛОВА",
+    "branch": "maria-orlova-confectioner",
+    "sourcePath": "maria-orlova-confectioner",
+    "commit": "1d808cc73aee2f54f2373c0f603ec2d396964d52"
+  },
+  {
+    "slug": "poryadok-v-uchete",
+    "title": "ПОРЯДОК В УЧЁТЕ",
+    "branch": "poryadok-v-uchete-accounting",
+    "sourcePath": "poryadok-v-uchete-accounting",
+    "commit": "c1e689198986728f8874d600f5268710f72e443e"
+  }
+]

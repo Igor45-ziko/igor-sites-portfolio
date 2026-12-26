@@ -73,6 +73,21 @@ for (const item of [
 }
 for (const w of works)
   checkResource(new URL(`images/${w.slug}.jpg`, config.siteUrl).href);
+for (const file of [
+  "social.png",
+  "metal.png",
+  "yoggu-cashew.jpg",
+  ...["shoe", "b3", "asus", "ballet", "tdc", "pot", "redmi", "poco", "dpn"].map(
+    (name) => name + ".webp",
+  ),
+]) {
+  checkResource(new URL("images/" + file, config.siteUrl).href);
+}
+for (const file of ["room-hero.webp", "rooms-reception.webp"]) {
+  checkResource(
+    new URL("works/gorodskoy-dom/images/" + file, config.siteUrl).href,
+  );
+}
 console.log(
   `All seven live pages and ${seen.size} resources verified. No publication is claimed until this command passes.`,
 );

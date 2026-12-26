@@ -52,7 +52,7 @@ for (const width of widths)
       await page.getByRole("button", { name: "Открыть меню" }).click();
       await page
         .getByRole("dialog")
-        .getByRole("link", { name: /Работы/ })
+        .getByRole("link", { name: /Портфолио/ })
         .click();
       await expect(page.getByRole("dialog")).not.toBeVisible();
       await expect(page).toHaveURL(/#works$/);
@@ -70,25 +70,31 @@ test("Фильтры и раскрытие проекта; все ссылки �
 }) => {
   await page.goto("./");
   await expect(page.locator(".work-card")).toHaveCount(6);
-  await page.getByRole("button", { name: "Мастера и производство 02" }).click();
-  await expect(page.locator(".work-card")).toHaveCount(2);
-  await expect(page.locator(".works-grid")).toContainText("МАРИЯ ОРЛОВА");
-  await page.getByRole("button", { name: "Сервисы и услуги 04" }).click();
-  await expect(page.locator(".work-card")).toHaveCount(4);
-  await page.getByRole("button", { name: "Все работы 06" }).click();
-  await expect(page.locator(".work-card")).toHaveCount(6);
-  await page.locator(".work-card summary").first().click();
-  await expect(
-    page.locator(".work-card details").first().locator("p"),
-  ).toBeVisible();
+  const group = page.locator(".filters");
+  const grid = page.locator(".works-grid");
+  await page.getByRole("button", { name: "Показать все работы" }).click();
+  await expect(page.locator(".work-card")).toHaveCount(17);
+  for (const img of await grid.locator("img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate((el: HTMLImageElement) => el.decode());
+  }
+  await page.getByRole("button", { name: "Свернуть подборку" }).click();
+  for (const [name, count] of [
+    ["Все", 6],
+    ["Карточки товаров", 7],
+    ["Яндекс Карты", 1],
+    ["Графика", 3],
+    ["Сайты", 6],
+  ] as const) {
+    const btn = group.getByRole("button", { name, exact: true });
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".work-card")).toHaveCount(count);
+  }
+  await expect(grid).toContainText("МАРИЯ ОРЛОВА");
   for (const work of manifest) {
-    const card = page
-      .locator(".work-card")
-      .filter({
-        has: page.getByRole("heading", { name: work.title, exact: true }),
-      });
-    const link = card.getByRole("link", {
-      name: "Посмотреть сайт",
+    const link = grid.getByRole("link", {
+      name: "Открыть сайт «" + work.title + "»",
       exact: true,
     });
     await expect(link).toHaveAttribute(
@@ -106,12 +112,9 @@ test("Карточка открывает отдельный работающи�
   page,
 }) => {
   await page.goto("./");
+  await page.locator(".filters").getByText("Сайты", { exact: true }).click();
   const popupPromise = page.waitForEvent("popup");
-  await page
-    .locator(".work-card")
-    .first()
-    .getByRole("link", { name: "Посмотреть сайт", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Открыть сайт «СВОЙ СРЕЗ»" }).click();
   const popup = await popupPromise;
   await ready(popup);
   await expect(popup).toHaveTitle(/СВОЙ СРЕЗ/i);
@@ -134,18 +137,108 @@ test("Только подтверждённые контакты и цена; ma
       '#contacts a[href*="t.me"], #contacts a[href*="vk.com"], #contacts a[href*="max.ru"]',
     ),
   ).toHaveCount(0);
-  await expect(page.locator("#formats")).toContainText(
-    "Обсуждается после ознакомления с задачей",
+  const prices = page.locator("#formats");
+  expect((await prices.innerText()).match(/₽/g)).toHaveLength(1);
+  await expect(prices).toContainText("500 ₽ за слайд на Kwork");
+  await prices.locator("summary").first().click();
+  await expect(
+    prices.getByRole("link", { name: /Один слайд/ }),
+  ).toHaveAttribute("href", config.slideUrl);
+  await expect(page.locator('#contacts a[href*="kwork.ru"]')).toHaveAttribute(
+    "href",
+    config.kwork,
   );
-  await expect(page.locator("#formats")).not.toContainText("₽");
   await expect(page.locator(".portfolio-note")).toContainText(
-    "не клиентские заказы",
+    "демонстрационные проекты",
   );
   await expect(page.locator(".portfolio-note")).toContainText(
     "ничего не отправляют",
   );
 });
 
+test("Переход со всех 17 работ к заявке с выбранной услугой и примером", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Показать все работы" }).click();
+  const order = [
+    "cards",
+    "catalog",
+    "cards",
+    "business",
+    "graphics",
+    "maps",
+    "cards",
+    "business",
+    "graphics",
+    "catalog",
+    "cards",
+    "cards",
+    "business",
+    "cards",
+    "graphics",
+    "business",
+    "cards",
+  ];
+  for (const [i, btn] of (await page.locator(".cover-btn").all()).entries()) {
+    await btn.click();
+    const viewer = page.getByRole("dialog");
+    const title = await viewer.locator("h2").innerText();
+    await viewer.getByRole("button", { name: "Хочу похожий проект" }).click();
+    await expect(viewer.locator("select")).toHaveValue(order[i]);
+    await expect(viewer.locator(".example-note")).toContainText(title);
+    await viewer.getByRole("textbox").fill("Хочу похожую работу");
+    const mail = await viewer
+      .getByRole("link", { name: "Открыть письмо" })
+      .getAttribute("href");
+    expect(new URL(mail!).searchParams.get("body")).toContain(title);
+    await page.keyboard.press("Escape");
+  }
+});
+test("Перелистывание по фильтру, обе работы в первом экране", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.locator(".mock-browser").click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("link", { name: /Посмотреть сайт/ }),
+  ).toHaveAttribute("href", config.base + "works/motornaya/");
+  await page.keyboard.press("Escape");
+  await page.locator(".mock-card").click();
+  await expect(dialog).toContainText("Йоггу");
+  await page.keyboard.press("Escape");
+  await page.locator(".filters").getByText("Графика").click();
+  await page.locator(".cover-btn").first().click();
+  await expect(dialog.locator("h2")).toHaveText("DPN");
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.locator("h2")).toHaveText("Мебель на заказ");
+  await dialog.getByRole("button", { name: "Следующая работа" }).click();
+  await expect(dialog.locator("h2")).toHaveText("DPN");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".cover-btn").first()).toBeFocused();
+});
+
+test("Ссылку на нужный раздел можно отправить заказчику", async ({ page }) => {
+  await page.goto("./?show=cards#works");
+  await expect(page.locator(".work-card")).toHaveCount(7);
+  await expect(page.locator("#works h2")).toBeInViewport();
+  await page
+    .locator("#services article")
+    .nth(2)
+    .getByRole("link", { name: "Примеры", exact: true })
+    .click();
+  await expect(page).toHaveURL(/show=sites#works$/);
+  await page.reload();
+  await expect(page.locator(".work-caption a")).toHaveCount(6);
+  await page.locator(".filters").getByText("Графика").click();
+  await expect(page).toHaveURL(/show=ads#works$/);
+  await page.locator(".filters").getByText("Все", { exact: true }).click();
+  expect(new URL(page.url()).searchParams.has("show")).toBe(false);
+  await page.goto("./?show=unknown#works");
+  await expect(page.locator(".work-card")).toHaveCount(6);
+});
 test("Меню: Tab, Shift+Tab, Escape, возврат фокуса и resize", async ({
   page,
 }) => {
@@ -183,7 +276,7 @@ test("Описание задачи: выбор формата, валидаци
   });
   await page.getByRole("button", { name: "Обсудить каталог" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByLabel("Какой сайт нужен")).toHaveValue("catalog");
+  await expect(dialog.getByLabel("Какая услуга нужна")).toHaveValue("catalog");
   await dialog.getByRole("button", { name: "Скопировать описание" }).click();
   await expect(dialog.locator("#brief-error")).toBeVisible();
   await expect(dialog.getByRole("textbox")).toBeFocused();
@@ -285,6 +378,9 @@ for (const width of [390, 1440])
       ).toEqual([]);
     };
     await scan();
+    await page.locator(".mock-card").click();
+    await scan();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Обсудить лендинг" }).click();
     await page
       .getByRole("dialog")

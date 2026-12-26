@@ -1,820 +1,726 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowUpRight,
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
+  ArrowUp,
   Check,
-  Plus,
-  Minus,
-  Menu,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Image,
+  Layers,
   Mail,
+  MapPin,
+  Menu,
+  Monitor,
+  Plus,
   Send,
-  Phone,
-  MessageCircle,
-  Code2,
-  MousePointer2,
-  Layers3,
 } from "lucide-react";
-import { audiences, faq, formats, included, nav, steps, works } from "./data";
+import { nav, hero, services, formats, faq, type Service } from "./data";
+import {
+  filters,
+  projects,
+  cashew,
+  asset,
+  website,
+  publicFile,
+  type Filter,
+  type Project,
+} from "./projects";
 import Dialog from "./components/Dialog";
 import Brief from "./components/Brief";
 import config from "../site.config.json";
-const asset = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
-const workUrl = (slug: string) => `${import.meta.env.BASE_URL}works/${slug}/`;
-function Star() {
-  return (
-    <svg
-      className="star-icon"
-      viewBox="0 0 100 100"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="9"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M50 8v84M8 50h84M20 20l60 60M20 80l60-60" />
-    </svg>
-  );
-}
+
+const serviceIcons = [Layers, Image, Monitor, MapPin];
+const contact = config.contacts;
+const auto = projects.find((p) => p.slug === "motornaya")!;
+const actions = {
+  cards: "Обсудить карточки",
+  graphics: "Обсудить графику",
+  business: "Обсудить визитку",
+  catalog: "Обсудить каталог",
+  landing: "Обсудить лендинг",
+  maps: "Обсудить оформление",
+  support: "Обсудить сопровождение",
+};
+type Discuss = (s: Service | "", example?: string) => void;
+
 function Logo() {
   return (
-    <a className="logo" href="#top" aria-label="Игорь — в начало">
-      <span className="logo-sign">и.</span>
-      <span>
-        игорь<small>сайты для бизнеса</small>
-      </span>
+    <a className="brand" href="#top" aria-label="Игорь — в начало">
+      <img alt="" src={publicFile("favicon.svg")} width="38" height="38" />
+      Игорь
     </a>
   );
 }
-function SectionLabel({
-  number,
-  children,
-}: {
-  number: string;
-  children: string;
-}) {
-  return (
-    <span className="eyebrow section-label">
-      <span>{number} /</span>
-      {children}
-    </span>
-  );
-}
-function Header() {
-  const [open, setOpen] = useState(false);
+
+function Header({ discuss }: { discuss: Discuss }) {
+  const [opened, menu] = useState(false);
   useEffect(() => {
-    const media = matchMedia("(min-width: 1000px)");
-    const resize = () => {
-      if (media.matches) setOpen(false);
+    const wide = window.matchMedia("(min-width:1000px)");
+    const close = () => {
+      if (wide.matches) menu(false);
     };
-    media.addEventListener("change", resize);
-    return () => media.removeEventListener("change", resize);
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
   }, []);
+  const links = nav.map(([id, txt]) => (
+    <a key={id} href={"#" + id} onClick={() => menu(false)}>
+      {txt}
+    </a>
+  ));
   return (
     <header className="header">
-      <div className="container header-inner">
+      <div className="wrap header-inner">
         <Logo />
-        <nav className="desktop-nav" aria-label="Основная навигация">
-          {nav.slice(0, -1).map(([id, title]) => (
-            <a href={`#${id}`} key={id}>
-              {title}
-              {id === "works" && <sup>06</sup>}
-            </a>
-          ))}
+        <nav className="nav" aria-label="Разделы сайта">
+          {links}
         </nav>
-        <a className="header-contact" href="#contacts">
-          Обсудить проект <ArrowUpRight size={19} />
-        </a>
         <button
-          className="menu-toggle"
-          aria-label="Открыть меню"
-          aria-expanded={open}
-          aria-controls="mobile-links"
-          onClick={() => setOpen(true)}
+          type="button"
+          className="button dark head-cta"
+          onClick={() => discuss("")}
         >
-          <Menu size={25} />
+          Обсудить проект <ArrowUpRight />
+        </button>
+        <button
+          type="button"
+          className="menu-btn round"
+          onClick={() => menu(true)}
+          aria-label="Открыть меню"
+          aria-expanded={opened}
+        >
+          <Menu />
         </button>
       </div>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        label="menu-title"
-        className="menu-dialog"
-      >
-        <p id="menu-title" className="eyebrow">
-          ИГОРЬ · САЙТЫ ДЛЯ БИЗНЕСА
-        </p>
-        <nav id="mobile-links" aria-label="Мобильная навигация">
-          {nav.map(([id, title], i) => (
-            <a href={`#${id}`} key={id} onClick={() => setOpen(false)}>
-              <small>0{i + 1}</small>
-              {title}
-              <ArrowUpRight size={24} />
-            </a>
-          ))}
-        </nav>
-        <p className="menu-caption">
-          От идеи — к сайту,
-          <br /> которым хочется делиться.
-        </p>
-      </Dialog>
+      {opened && (
+        <Dialog
+          open
+          label="menu-title"
+          onClose={() => menu(false)}
+          className="mobile-menu"
+        >
+          <h2 id="menu-title">Меню</h2>
+          <nav aria-label="Мобильное меню">{links}</nav>
+        </Dialog>
+      )}
     </header>
   );
 }
-export default function App() {
-  const [filter, setFilter] = useState("all"),
-    [brief, setBrief] = useState<string | null>(null);
-  const gallery = useRef<HTMLDivElement>(null);
-  const contacts = config.contacts as {
-    telegram: string | null;
-    email: string | null;
-    phone: string | null;
-    max: string | null;
-    vk: string | null;
-  };
-  const hasContacts = !!(
-    contacts.telegram ||
-    contacts.email ||
-    contacts.phone ||
-    contacts.max ||
-    contacts.vk
-  );
-  const filtered = works.filter((w) => filter === "all" || w.group === filter);
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("revealed");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.05 },
-    );
-    const items = document.querySelectorAll(".reveal");
-    items.forEach((x) => {
-      x.classList.add("will-reveal");
-      observer.observe(x);
-    });
-    return () => {
-      observer.disconnect();
-      items.forEach((x) => x.classList.remove("will-reveal"));
-    };
-  }, []);
+
+function Hero({
+  discuss,
+  open,
+}: {
+  discuss: Discuss;
+  open: (p: Project) => void;
+}) {
   return (
-    <>
-      <a className="skip-link" href="#main">
-        Перейти к содержимому
-      </a>
-      <div id="top" />
-      <Header />
-      <main id="main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="container">
-            <div className="hero-meta">
-              <span>
-                <span className="tiny-star">
-                  <Star />
-                </span>
-                ЧАСТНЫЙ ВЕБ-РАЗРАБОТЧИК
-              </span>
-              <span>ДЛЯ МАСТЕРОВ И МАЛОГО БИЗНЕСА</span>
-            </div>
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <h1 id="hero-title">
-                  Ваше дело
-                  <br /> заслуживает
-                  <br /> <span>хорошего сайта.</span>
-                </h1>
-                <p>
-                  Я Игорь. Создаю сайты, которые помогают мастерам и небольшому
-                  бизнесу выглядеть профессионально.
-                </p>
-                <div className="hero-actions">
-                  <a href="#works" className="button button-yellow">
-                    Посмотреть работы <ArrowDown size={19} />
-                  </a>
-                  <a href="#contacts" className="hero-discuss">
-                    Обсудить ваш сайт <ArrowUpRight size={19} />
-                  </a>
-                </div>
-              </div>
-              <div
-                className="hero-art"
-                aria-label="Примеры двух демонстрационных сайтов"
+    <section id="for-whom" className="wrap hero">
+      <div className="hero-copy">
+        <p className="availability">
+          <i />
+          {hero.status}
+        </p>
+        <h1>
+          {hero.title[0]}
+          <br />
+          {hero.title[1]}
+          <span>.</span>
+        </h1>
+        <p className="intro">{hero.intro}</p>
+        <div className="hero-buttons">
+          <button
+            type="button"
+            className="button orange"
+            onClick={() => discuss("")}
+          >
+            Обсудить задачу <ArrowUpRight />
+          </button>
+          <a href="#works" className="text-link">
+            Смотреть работы <ArrowDown size={19} />
+          </a>
+        </div>
+      </div>
+      <div className="scene">
+        <button
+          className="mock-browser"
+          type="button"
+          onClick={() => open(auto)}
+          aria-label="Рассмотреть сайт автосервиса"
+        >
+          <span className="browser-top">
+            <i />
+            <i />
+            <i />
+          </span>
+          <img
+            src={asset("motornaya.jpg")}
+            alt="Сайт автосервиса Моторная"
+            fetchPriority="high"
+          />
+        </button>
+        <button
+          className="mock-card"
+          type="button"
+          onClick={() => open(cashew)}
+          aria-label="Посмотреть карточку кешью"
+        >
+          <img
+            src={asset("yoggu-cashew.jpg")}
+            alt="Демо карточки товара — кешью в тыквенном йогурте"
+            fetchPriority="high"
+          />
+        </button>
+        <img className="star" src={asset("metal.png")} alt="" />
+        <svg
+          className="scribble"
+          viewBox="0 0 188 91"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 43C26 51 91 64 100 28C107 -1 56 6 66 42C77 80 140 77 177 41M150 43Q170 42 181 37L175 63" />
+        </svg>
+      </div>
+    </section>
+  );
+}
+
+function MapsArt() {
+  const src = (file: string) =>
+    publicFile("works/gorodskoy-dom/images/" + file);
+  return (
+    <span className="map-art">
+      <span className="profile">
+        <img
+          src={src("room-hero.webp")}
+          loading="lazy"
+          alt="Светлый номер гостиницы"
+        />
+        <span className="profile-text">
+          <b>Городской дом</b>
+          <small>Гостиница</small>
+          <span className="fake-photos">
+            {["Стандарт", "Комфорт", "Семейный"].map((s, i) => (
+              <span
+                key={s}
+                style={{
+                  backgroundImage:
+                    "linear-gradient(transparent,#17130fad),url(" +
+                    src("rooms-reception.webp") +
+                    ")",
+                  backgroundPosition: ["left top", "right top", "left bottom"][
+                    i
+                  ],
+                }}
               >
-                <div className="art-orbit" />
-                <div className="art-cross" aria-hidden="true">
-                  <Star />
-                </div>
-                <a
-                  className="hero-window window-back"
-                  href={workUrl("maria-orlova")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Открыть демо-сайт Мария Орлова"
-                >
-                  <span className="window-bar">
-                    <i />
-                    <i />
-                    <i />
-                    <span>Мария Орлова · частный кондитер</span>
-                  </span>
-                  <img
-                    src={asset("maria-orlova.jpg")}
-                    alt="Настоящий скриншот сайта кондитера: торты в тёплой розовой палитре"
-                    width="1440"
-                    height="1000"
-                    fetchPriority="high"
-                  />
-                </a>
-                <a
-                  className="hero-window window-front"
-                  href={workUrl("liniya-doma")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Открыть демо-сайт Линия Дома"
-                >
-                  <span className="window-bar">
-                    <i />
-                    <i />
-                    <i />
-                    <span>Линия Дома · мебель на заказ</span>
-                  </span>
-                  <img
-                    src={asset("liniya-doma.jpg")}
-                    alt="Настоящий скриншот сайта мебельной мастерской: интерьер и крупная типографика"
-                    width="1440"
-                    height="1000"
-                    fetchPriority="high"
-                  />
-                </a>
-                <div className="art-note">
-                  <ArrowUpRight size={26} />
-                  <span>
-                    Не только картинки.
-                    <br /> <strong>Сайты можно открыть.</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="hero-bottom">
-              <span>Дизайн + разработка + адаптив</span>
-              <span>
-                Вы общаетесь с тем, кто делает сайт <ArrowUpRight size={15} />
+                {s}
               </span>
-              <a href="#works">
-                06 демонстрационных работ <ArrowDown size={15} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="section audience"
-          id="for-whom"
-          aria-labelledby="audience-title"
-        >
-          <div className="container">
-            <div className="section-heading">
+            ))}
+          </span>
+        </span>
+      </span>
+      <span className="map-pin">
+        <MapPin size="65%" />
+      </span>
+    </span>
+  );
+}
+function Cover({ item, full = false }: { item: Project; full?: boolean }) {
+  const site = item.kind === "sites";
+  return (
+    <span
+      className={
+        "visual " + item.kind + " visual-" + item.slug + (full ? " full" : "")
+      }
+      style={{ backgroundColor: item.color }}
+    >
+      {item.kind === "maps" ? (
+        <MapsArt />
+      ) : (
+        <img
+          loading={full ? "eager" : "lazy"}
+          alt={item.name + " — " + item.category}
+          src={asset(item.slug + (site || item === cashew ? ".jpg" : ".webp"))}
+        />
+      )}
+    </span>
+  );
+}
+function Gallery({
+  filter,
+  change,
+  open,
+}: {
+  filter: Filter;
+  change: (f: Filter) => void;
+  open: (p: Project) => void;
+}) {
+  const [more, setMore] = useState(false);
+  const list = projects.filter((p) => filter === "all" || p.kind === filter);
+  const shown = more || filter !== "all" ? list : list.slice(0, 6);
+  return (
+    <section className="wrap section works" id="works">
+      <div className="section-top">
+        <h2>Портфолио</h2>
+        <div className="filters" role="group" aria-label="Выбор работ">
+          {(Object.keys(filters) as Filter[]).map((f) => (
+            <button
+              type="button"
+              key={f}
+              aria-pressed={filter === f}
+              onClick={() => {
+                change(f);
+                setMore(false);
+              }}
+            >
+              {filters[f]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="works-grid">
+        {shown.map((item) => (
+          <article key={item.slug} className="work-card">
+            <button
+              type="button"
+              className="cover-btn"
+              onClick={() => open(item)}
+              aria-label={"Подробнее о работе «" + item.name + "»"}
+            >
+              <Cover item={item} />
+              <span className="open-work">
+                <ArrowUpRight />
+              </span>
+            </button>
+            <div className="work-caption">
               <div>
-                <SectionLabel number="01">ДЛЯ КОГО</SectionLabel>
-                <h2 id="audience-title">
-                  Хорошее дело.
-                  <br /> <span>Достойная подача.</span>
-                </h2>
-              </div>
-              <p>
-                Вы умеете делать свою работу.
-                <br /> Я помогу понятно рассказать о ней в интернете.
-              </p>
-            </div>
-            <div className="audience-grid">
-              {audiences.map((item, i) => (
-                <article className="audience-card reveal" key={item.title}>
-                  <div>
-                    <item.icon size={29} strokeWidth={1.4} />
-                    <span>0{i + 1}</span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="approach" aria-labelledby="approach-title">
-          <div className="container approach-inner">
-            <h2 id="approach-title">
-              Без агентского масштаба.
-              <br /> <span>С вниманием к деталям.</span>
-            </h2>
-            <div className="approach-points">
-              <p>
-                <Check size={18} />
-                <span>
-                  Общение напрямую
-                  <strong>Обсуждаем задачу без цепочки посредников.</strong>
-                </span>
-              </p>
-              <p>
-                <Check size={18} />
-                <span>
-                  По делу, а не по шаблону
-                  <strong>
-                    Структура и функции подбираются под ваш проект.
-                  </strong>
-                </span>
-              </p>
-              <p>
-                <Check size={18} />
-                <span>
-                  Понятный результат
-                  <strong>Рабочий сайт, исходники и инструкции.</strong>
-                </span>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="section portfolio"
-          id="works"
-          aria-labelledby="works-title"
-        >
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <SectionLabel number="02">ПОРТФОЛИО</SectionLabel>
-                <h2 id="works-title">
-                  Меньше обещаний.
-                  <br /> <span>Больше открытых вкладок.</span>
-                </h2>
-              </div>
-              <p>
-                Шесть разных задач. Шесть характеров.
-                <br /> Откройте сайты и попробуйте их в работе.
-              </p>
-            </div>
-            <div className="portfolio-note">
-              <span className="demo-badge">ДЕМОНСТРАЦИОННЫЕ ПРОЕКТЫ</span>
-              <p>
-                Самостоятельные работы для портфолио, не клиентские заказы.
-                Компании и данные вымышлены. Формы учебные и ничего не
-                отправляют.
-              </p>
-            </div>
-            <div className="filters" aria-label="Категории работ">
-              {[
-                ["all", "Все работы", "06"],
-                ["services", "Сервисы и услуги", "04"],
-                ["makers", "Мастера и производство", "02"],
-              ].map(([id, title, count]) => (
-                <button
-                  key={id}
-                  aria-pressed={filter === id}
-                  onClick={() => setFilter(id)}
-                >
-                  {title}
-                  <span>{count}</span>
-                </button>
-              ))}
-            </div>
-            <p className="sr-only" role="status">
-              Показано проектов: {filtered.length}
-            </p>
-            <div className="works-grid" ref={gallery}>
-              {filtered.map((work) => (
-                <article
-                  className="work-card"
-                  key={work.slug}
-                  style={{ "--project-color": work.color } as CSSProperties}
-                >
-                  <a
-                    href={workUrl(work.slug)}
-                    className="work-image"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Посмотреть сайт «${work.name}» — новая вкладка`}
-                  >
-                    <span className="work-number">
-                      0{works.indexOf(work) + 1} / 06
-                    </span>
-                    <div className="project-browser">
-                      <div className="browser-top">
-                        <span />
-                        <span />
-                        <span />
-                        <small>{work.category}</small>
-                        <ArrowUpRight size={13} />
-                      </div>
-                      <img
-                        src={asset(`${work.slug}.jpg`)}
-                        alt={`Скриншот работающего демонстрационного сайта «${work.name}»`}
-                        width="1440"
-                        height="1000"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span className="image-open">
-                      <ArrowUpRight size={23} />
-                    </span>
-                  </a>
-                  <div className="work-info">
-                    <span className="work-category">
-                      {work.category}
-                      <span>ДЕМО</span>
-                    </span>
-                    <h3>{work.name}</h3>
-                    <p>{work.description}</p>
-                    <div className="work-tags">
-                      {work.features.map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
-                    <div className="work-actions">
-                      <a
-                        href={workUrl(work.slug)}
-                        className="text-link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Посмотреть сайт <ArrowUpRight size={18} />
-                      </a>
-                      <details>
-                        <summary>
-                          О проекте <Plus size={16} />
-                        </summary>
-                        <p>{work.detail}</p>
-                      </details>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="section included-section"
-          id="services"
-          aria-labelledby="included-title"
-        >
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <SectionLabel number="03">ЧТО ДЕЛАЮ</SectionLabel>
-                <h2 id="included-title">
-                  Не просто красивый экран.
-                  <br /> <span>Продуманный сайт целиком.</span>
-                </h2>
-              </div>
-              <p>
-                От структуры до деталей, которые замечаешь,
-                <br /> когда действительно пользуешься сайтом.
-              </p>
-            </div>
-            <div className="included-grid">
-              {included.map((item, i) => (
-                <article className="included-card reveal" key={item.title}>
-                  <span className="included-number">0{i + 1}</span>
-                  <item.icon size={26} strokeWidth={1.4} />
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="section formats-section"
-          id="formats"
-          aria-labelledby="formats-title"
-        >
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <SectionLabel number="04">ФОРМАТЫ И СТОИМОСТЬ</SectionLabel>
-                <h2 id="formats-title">
-                  Начнём с того,
-                  <br /> <span>что нужно вашему делу.</span>
-                </h2>
-              </div>
-              <p>
-                {config.priceNote}
-                <br /> Без случайной цифры до знакомства с проектом.
-              </p>
-            </div>
-            <div className="formats-grid">
-              {formats.map((format) => (
-                <article
-                  className={`format-card ${format.id === "business" ? "format-highlight" : ""}`}
-                  key={format.id}
-                >
-                  <div className="format-top">
-                    <span>/{format.number}</span>
-                    {format.id === "business" && (
-                      <span>ДЛЯ ЗНАКОМСТВА С БИЗНЕСОМ</span>
-                    )}
-                  </div>
-                  <h3>{format.name}</h3>
-                  <p className="format-for">{format.for}</p>
-                  <p>{format.text}</p>
-                  <ul>
-                    {format.items.map((item) => (
-                      <li key={item}>
-                        <Check size={15} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="format-price">
-                    {config.prices[format.id as keyof typeof config.prices] ??
-                      "Обсуждается после ознакомления с задачей"}
-                    <span>Состав работ согласуем перед началом</span>
-                  </div>
-                  <button
-                    className={`button ${format.id === "business" ? "button-dark" : "button-outline"}`}
-                    onClick={() => setBrief(format.id)}
-                  >
-                    Обсудить{" "}
-                    {format.id === "landing"
-                      ? "лендинг"
-                      : format.id === "catalog"
-                        ? "каталог"
-                        : "сайт"}{" "}
-                    <ArrowUpRight size={18} />
+                <h3>
+                  <button type="button" onClick={() => open(item)}>
+                    {item.name}
                   </button>
-                </article>
-              ))}
-            </div>
-            <p className="formats-note">
-              Онлайн-оплата, сложные интеграции, тексты, домен и хостинг не
-              подразумеваются автоматически — их необходимость и условия
-              обсуждаем отдельно.
-            </p>
-          </div>
-        </section>
-
-        <section
-          className="section process-section"
-          id="process"
-          aria-labelledby="process-title"
-        >
-          <div className="container process-layout">
-            <div className="process-intro">
-              <SectionLabel number="05">КАК РАБОТАЕМ</SectionLabel>
-              <h2 id="process-title">
-                Понятно,
-                <br /> что происходит
-                <br /> <span>на каждом шаге.</span>
-              </h2>
-              <p>
-                Сначала договоримся о задаче.
-                <br /> Потом перейдём к пикселям и коду.
-              </p>
-              <a className="text-link" href="#contacts">
-                Начать разговор <ArrowUpRight size={19} />
-              </a>
-            </div>
-            <ol className="steps">
-              {steps.map(([title, text], i) => (
-                <li className="reveal" key={title}>
-                  <span>0{i + 1}</span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                  <ArrowDown size={23} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section
-          className="section about-section"
-          id="about"
-          aria-labelledby="about-title"
-        >
-          <div className="container about-layout">
-            <div className="about-visual reveal">
-              <div className="about-art-top">
-                <span>ДИЗАЙН / РАЗРАБОТКА</span>
-                <Code2 size={24} />
-              </div>
-              <div className="about-monogram" aria-hidden="true">
-                и<span>.</span>
-              </div>
-              <div className="about-art-bottom">
-                <span>
-                  Игорь<small>Частный веб-разработчик</small>
-                </span>
-                <span className="about-star" aria-hidden="true">
-                  <Star />
-                </span>
-              </div>
-            </div>
-            <div className="about-copy">
-              <SectionLabel number="06">ОБО МНЕ</SectionLabel>
-              <h2 id="about-title">
-                За этим сайтом —<br /> <span>один человек. Я, Игорь.</span>
-              </h2>
-              <p className="about-lead">
-                Делаю сайты для тех, кто занят своим делом и хочет достойно
-                представить его в интернете.
-              </p>
-              <p>
-                Мне важны понятная структура, аккуратная визуальная подача и
-                удобство в мелочах. Чтобы человек мог посмотреть работы,
-                разобраться в предложении и найти способ связаться.
-              </p>
-              <p>
-                В портфолио собраны мои учебные проекты для разных ниш. Они
-                открыты: можно проверить, как устроены страницы, адаптив и
-                интерактивы.
-              </p>
-              <div className="tool-tags">
-                <span>
-                  <Code2 size={15} />
-                  React + TypeScript
-                </span>
-                <span>
-                  <Layers3 size={15} />
-                  Vite
-                </span>
-                <span>
-                  <MousePointer2 size={15} />
-                  Дизайн и интерфейсы
-                </span>
-              </div>
-              <a className="text-link" href="#works">
-                Посмотреть, как это выглядит <ArrowUpRight size={19} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="section faq-section"
-          id="faq"
-          aria-labelledby="faq-title"
-        >
-          <div className="container faq-layout">
-            <div>
-              <SectionLabel number="07">ОТВЕТЫ НА ВОПРОСЫ</SectionLabel>
-              <h2 id="faq-title">
-                До первого
-                <br /> <span>«давайте обсудим».</span>
-              </h2>
-              <p className="faq-intro">
-                О процессе, материалах и том,
-                <br /> что именно вы видите в портфолио.
-              </p>
-            </div>
-            <div className="faq-list">
-              {faq.map(([q, a]) => (
-                <details key={q} name="portfolio-faq">
-                  <summary>
-                    {q}
-                    <span>
-                      <Plus className="faq-plus" size={20} />
-                      <Minus className="faq-minus" size={20} />
-                    </span>
-                  </summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="contacts-section"
-          id="contacts"
-          aria-labelledby="contacts-title"
-        >
-          <div className="container">
-            <SectionLabel number="08">ДАВАЙТЕ ЗНАКОМИТЬСЯ</SectionLabel>
-            <div className="contacts-layout">
-              <div>
-                <h2 id="contacts-title">
-                  Расскажите
-                  <br /> о вашем деле<span className="contact-period">.</span>
-                </h2>
+                </h3>
                 <p>
-                  Чем занимаетесь? Для кого нужен сайт?
-                  <br /> Что хочется показать или изменить?
+                  {item.kind === "sites"
+                    ? "Демосайт · "
+                    : item.kind === "maps"
+                      ? "Концепция · "
+                      : ""}
+                  {item.category}
                 </p>
-                <button className="brief-button" onClick={() => setBrief("")}>
-                  Помочь сформулировать задачу <ArrowUpRight size={18} />
+              </div>
+              {item.kind === "sites" && (
+                <a
+                  aria-label={"Открыть сайт «" + item.name + "»"}
+                  href={website(item.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Сайт <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="work-footer">
+        <p className="portfolio-note">
+          Все шесть сайтов — демонстрационные проекты. Данные компаний условные,
+          формы ничего не отправляют.
+        </p>
+        {filter === "all" && (
+          <button
+            className="button outlined"
+            onClick={() => {
+              if (more) document.getElementById("works")?.scrollIntoView();
+              setMore(!more);
+            }}
+          >
+            {more ? "Свернуть подборку" : "Показать все работы"}
+            {more ? <ArrowUp /> : <Plus />}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+function Viewer({
+  item,
+  filter,
+  close,
+  discuss,
+}: {
+  item: Project;
+  filter: Filter;
+  close: () => void;
+  discuss: Discuss;
+}) {
+  const list = projects.filter(
+    (p) => filter === "all" || p.kind === filter || p === item,
+  );
+  const [n, move] = useState(list.indexOf(item));
+  const current = list[n];
+  useEffect(() => {
+    const handle = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        move(
+          (i) =>
+            (i + list.length + (e.key === "ArrowRight" ? 1 : -1)) % list.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [list.length]);
+  const shift = (by: number) =>
+    move((i) => (i + list.length + by) % list.length);
+  return (
+    <Dialog open label="project-title" onClose={close} className="viewer">
+      <div className="viewer-grid">
+        <Cover item={current} full />
+        <div className="viewer-info" aria-live="polite">
+          <p className="eyebrow">
+            {current.kind === "sites" ? "Демосайт · " : ""}
+            {current.category}
+          </p>
+          <h2 id="project-title">{current.name}</h2>
+          <p>{current.detail}</p>
+          <div className="features">
+            {current.features.map((f) => (
+              <span key={f}>{f}</span>
+            ))}
+          </div>
+          {current.kind === "sites" && (
+            <a
+              className="text-link"
+              href={website(current.slug)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Посмотреть сайт <ArrowUpRight size={19} />
+            </a>
+          )}
+          <button
+            type="button"
+            className="button dark"
+            onClick={() => discuss(current.service, current.name)}
+          >
+            Хочу похожий проект <ArrowUpRight />
+          </button>
+          {list.length > 1 && (
+            <div className="pager">
+              <button
+                className="round"
+                aria-label="Предыдущая работа"
+                onClick={() => shift(-1)}
+              >
+                <ChevronLeft />
+              </button>
+              <span>
+                {n + 1} / {list.length}
+              </span>
+              <button
+                className="round"
+                aria-label="Следующая работа"
+                onClick={() => shift(1)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+function Services({
+  discuss,
+  change,
+}: {
+  discuss: Discuss;
+  change: (f: Filter) => void;
+}) {
+  const categories: Filter[] = ["cards", "ads", "sites", "maps"];
+  return (
+    <section className="services section wrap" id="services">
+      <h2>Услуги</h2>
+      <div className="service-grid">
+        {services.map((s, i) => {
+          const Icon = serviceIcons[i];
+          return (
+            <article key={s.id}>
+              <Icon className="service-icon" size={32} strokeWidth={1.7} />
+              <h3>{s.title}</h3>
+              <p>{s.lead}</p>
+              <details>
+                <summary>
+                  Что входит <ChevronDown size={18} />
+                </summary>
+                <p>{s.body}</p>
+                <p>
+                  <b>Для начала</b> — {s.need}
+                </p>
+              </details>
+              <div className="service-links">
+                <a
+                  href={"?show=" + categories[i] + "#works"}
+                  onClick={(e) => {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+                      return;
+                    e.preventDefault();
+                    change(categories[i]);
+                    document.getElementById("works")?.scrollIntoView();
+                  }}
+                >
+                  Примеры
+                </a>
+                <button onClick={() => discuss(s.id)}>
+                  Обсудить <ArrowUpRight size={17} />
                 </button>
               </div>
-              <div className="contact-links">
-                {contacts.telegram && (
-                  <a
-                    href={contacts.telegram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Send size={23} />
-                    <span>
-                      Написать в Telegram
-                      <small>
-                        {contacts.telegram.replace("https://t.me/", "@")}
-                      </small>
-                    </span>
-                    <ArrowUpRight size={25} />
-                  </a>
-                )}
-                {contacts.email && (
-                  <a href={`mailto:${contacts.email}`}>
-                    <Mail size={23} />
-                    <span>
-                      Написать<small>{contacts.email}</small>
-                    </span>
-                    <ArrowUpRight size={25} />
-                  </a>
-                )}
-                {contacts.phone && (
-                  <a href={`tel:${contacts.phone}`}>
-                    <Phone size={23} />
-                    <span>
-                      Позвонить<small>{contacts.phone}</small>
-                    </span>
-                    <ArrowUpRight size={25} />
-                  </a>
-                )}
-                {(["max", "vk"] as const).map(
-                  (channel) =>
-                    contacts[channel] && (
-                      <a
-                        href={contacts[channel]!}
-                        key={channel}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <MessageCircle size={23} />
-                        <span>
-                          {channel === "max"
-                            ? "Написать в MAX"
-                            : "Написать во ВКонтакте"}
-                        </span>
-                        <ArrowUpRight size={25} />
-                      </a>
-                    ),
-                )}
-                {!hasContacts && (
-                  <p className="contacts-pending">
-                    Контакты пока не опубликованы.
-                  </p>
-                )}
-                <p className="contact-note">
-                  Без длинного брифа на первом шаге.
-                  <br /> Для начала достаточно описать идею.
-                </p>
-              </div>
-            </div>
-            <div className="contact-end">
-              <span>ВАШЕ ДЕЛО ЗАСЛУЖИВАЕТ ХОРОШЕГО САЙТА</span>
-              <ArrowRight size={26} />
-            </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+function Prices({ discuss }: { discuss: Discuss }) {
+  return (
+    <section className="wrap section split" id="formats">
+      <div className="intro-col">
+        <h2>Стоимость</h2>
+        <p>
+          Расскажите о задаче, и я рассчитаю стоимость. До начала работы
+          согласуем объём, сроки и количество правок.
+        </p>
+      </div>
+      <div>
+        {formats.map((f) => (
+          <div className="quote" key={f.id}>
+            <details>
+              <summary>
+                <Plus size={20} />
+                <span>
+                  {f.name}
+                  <small>{config.prices[f.id] ?? f.unit}</small>
+                </span>
+              </summary>
+              <p>
+                {f.text}{" "}
+                {!config.prices[f.id] &&
+                  "Стоимость обсуждается после ознакомления с задачей."}
+              </p>
+              {f.id === "cards" && (
+                <a
+                  className="text-link"
+                  href={config.slideUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Один слайд на Kwork <ArrowUpRight size={16} />
+                </a>
+              )}
+            </details>
+            <button
+              onClick={() => discuss(f.id)}
+              className="text-link"
+              aria-label={actions[f.id]}
+            >
+              Обсудить <ArrowUpRight size={17} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Contact({ discuss }: { discuss: Discuss }) {
+  const [status, copy] = useState("");
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      copy("Адрес скопирован");
+    } catch {
+      copy("Выделите адрес и скопируйте вручную");
+    }
+  }
+  return (
+    <footer id="contacts">
+      <div className="wrap">
+        <div className="contact-top">
+          <div>
+            <h2>
+              Обсудим проект<span>?</span>
+            </h2>
+            <p>Напишите, что вам нужно и к какому сроку.</p>
+          </div>
+          <button className="button orange" onClick={() => discuss("")}>
+            Описать задачу <ArrowUpRight />
+          </button>
+        </div>
+        <div className="contact-links">
+          <a
+            href={"mailto:" + contact.email}
+            aria-label={"Написать Игорю на " + contact.email}
+          >
+            <Mail size={21} />
+            {contact.email}
+          </a>
+          <button
+            type="button"
+            aria-label="Скопировать почту"
+            onClick={copyEmail}
+          >
+            {status.startsWith("Адрес") ? (
+              <Check size={18} />
+            ) : (
+              <Copy size={18} />
+            )}
+          </button>
+          <a href={config.kwork} target="_blank" rel="noopener noreferrer">
+            Профиль Kwork <ArrowUpRight size={18} />
+          </a>
+          {(["telegram", "max", "vk", "phone"] as const).map(
+            (k) =>
+              contact[k] && (
+                <a key={k} href={(k === "phone" ? "tel:" : "") + contact[k]}>
+                  <Send size={17} />
+                  {k === "phone" ? contact[k] : k.toUpperCase()}
+                </a>
+              ),
+          )}
+        </div>
+        <div role="status" className="copied">
+          {status}
+        </div>
+        <div className="end">
+          <Logo />
+          <a href="#top">
+            Наверх <ArrowUp size={18} />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+export default function App() {
+  const [brief, showBrief] = useState<{
+    service: Service | "";
+    example?: string;
+  } | null>(null);
+  const [filter, setFilter] = useState<Filter>(() => {
+    const requested = new URLSearchParams(window.location.search).get("show");
+    return requested && Object.hasOwn(filters, requested)
+      ? (requested as Filter)
+      : "all";
+  });
+  useEffect(() => {
+    if (window.location.hash === "#works")
+      document.getElementById("works")?.scrollIntoView({ behavior: "instant" });
+  }, []);
+  function choose(f: Filter) {
+    const url = new URL(window.location.href);
+    if (f === "all") url.searchParams.delete("show");
+    else url.searchParams.set("show", f);
+    url.hash = "works";
+    if (window.location.protocol !== "file:")
+      window.history.replaceState(null, "", url);
+    setFilter(f);
+  }
+  const [current, setCurrent] = useState<Project | null>(null);
+  function discuss(service: Service | "", example?: string) {
+    setCurrent(null);
+    showBrief({ service, example });
+  }
+  return (
+    <div id="top">
+      <a className="skip" href="#works">
+        К работам
+      </a>
+      <Header discuss={discuss} />
+      <main>
+        <Hero discuss={discuss} open={setCurrent} />
+        <Gallery filter={filter} change={choose} open={setCurrent} />
+        <Services discuss={discuss} change={choose} />
+        <Prices discuss={discuss} />
+        <section className="process section wrap" id="process">
+          <div id="about">
+            <h2>Как я работаю</h2>
+            <p>
+              Я Игорь. Сам обсуждаю с вами задачу и показываю работу на каждом
+              этапе.
+            </p>
+          </div>
+          <ol>
+            {[
+              [
+                "Обсуждаем задачу",
+                "Вы присылаете материалы. Я предлагаю формат, цену и сроки.",
+              ],
+              [
+                "Смотрим первый вариант",
+                "Согласуем направление на одном экране, карточке или баннере.",
+              ],
+              [
+                "Доводим до запуска",
+                "Вношу правки, проверяю результат и передаю готовые материалы.",
+              ],
+            ].map(([k, v]) => (
+              <li key={k}>
+                <h3>{k}</h3>
+                <p>{v}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="section wrap split faq" id="faq">
+          <div className="intro-col">
+            <h2>Частые вопросы</h2>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => discuss("")}
+            >
+              Помочь сформулировать задачу <ArrowRight size={18} />
+            </button>
+          </div>
+          <div>
+            {faq.map(([q, answer]) => (
+              <details key={q} name="questions">
+                <summary>
+                  {q}
+                  <Plus size={21} />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>
-      <footer>
-        <div className="container footer-top">
-          <Logo />
-          <p>
-            Сайты для мастеров
-            <br /> и малого бизнеса
-          </p>
-          <a href="#top" className="text-link">
-            Наверх <ArrowUpRight size={18} />
-          </a>
-        </div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Игорь</span>
-          <p>
-            Все шесть работ — демонстрационные проекты для портфолио.
-            <br /> Учебные формы на этих сайтах не отправляют заявки.
-          </p>
-          <a
-            href="https://github.com/Igor45-ziko/igor-sites-portfolio"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Исходники <ArrowUpRight size={14} />
-          </a>
-        </div>
-      </footer>
-      {brief !== null && (
-        <Brief initial={brief} onClose={() => setBrief(null)} />
+      <Contact discuss={discuss} />
+      {current && (
+        <Viewer
+          item={current}
+          filter={filter}
+          close={() => setCurrent(null)}
+          discuss={discuss}
+        />
       )}
-    </>
+      {brief !== null && (
+        <Brief
+          initial={brief.service}
+          example={brief.example}
+          onClose={() => showBrief(null)}
+        />
+      )}
+    </div>
   );
 }

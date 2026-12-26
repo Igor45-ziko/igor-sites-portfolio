@@ -5,9 +5,11 @@ import { formats } from "../data";
 import config from "../../site.config.json";
 export default function Brief({
   initial,
+  example,
   onClose,
 }: {
   initial: string;
+  example?: string;
   onClose: () => void;
 }) {
   const [type, setType] = useState(initial),
@@ -16,7 +18,10 @@ export default function Brief({
     [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
   const textarea = useRef<HTMLTextAreaElement>(null),
     output = useRef<HTMLTextAreaElement>(null);
-  const draft = `Здравствуйте, Игорь! Хочу обсудить сайт.\nФормат: ${formats.find((f) => f.id === type)?.name ?? "Пока не определился"}.\nЗадача: ${task.trim()}`;
+  const choice = formats.find((f) => f.id === type);
+  const reference =
+    example && type === initial ? "Ориентир — «" + example + "»." : "";
+  const draft = `Здравствуйте, Игорь! Хочу обсудить проект.\nФормат: ${choice?.name ?? "Пока не определился"}.\n${reference ? reference + "\n" : ""}Задача: ${task.trim()}`;
   async function copy() {
     if (task.trim().length < 10) {
       setError(true);
@@ -37,16 +42,13 @@ export default function Brief({
   return (
     <Dialog open onClose={onClose} label="brief-title" className="brief-dialog">
       <span className="eyebrow">С ЧЕГО НАЧАТЬ</span>
-      <h2 id="brief-title">
-        Пара слов
-        <br />о вашей задаче.
-      </h2>
+      <h2 id="brief-title">Обсудить проект</h2>
       <p className="dialog-description">
-        Подготовьте описание, скопируйте и отправьте мне удобным способом. Эта
-        форма сама ничего не отправляет.
+        Откройте готовое письмо и отправьте его в своей почте. Можно также
+        скопировать текст и написать на {config.contacts.email}.
       </p>
       <label className="field">
-        Какой сайт нужен
+        Какая услуга нужна
         <select
           value={type}
           onChange={(e) => {
@@ -63,12 +65,16 @@ export default function Brief({
         </select>
       </label>
       <label className="field">
-        Что важно рассказать о вашем деле
+        Что нужно сделать
+        {reference && <span className="example-note">{reference}</span>}
         <textarea
           ref={textarea}
           rows={4}
-          maxLength={2000}
-          placeholder="Чем занимаетесь, для кого нужен сайт, какие задачи он должен решать…"
+          maxLength={850}
+          placeholder={
+            choice?.ask ??
+            "Что вы хотите заказать? Есть ли пожелания по срокам?"
+          }
           value={task}
           onChange={(e) => {
             setTask(e.target.value);
@@ -116,7 +122,14 @@ export default function Brief({
         )}
         {config.contacts.email && (
           <a
-            href={`mailto:${config.contacts.email}?subject=${encodeURIComponent("Обсудить сайт")}&body=${encodeURIComponent(draft)}`}
+            onClick={(e) => {
+              if (task.trim().length < 10) {
+                e.preventDefault();
+                setError(true);
+                textarea.current?.focus();
+              }
+            }}
+            href={`mailto:${config.contacts.email}?subject=${encodeURIComponent(choice?.name ?? "Обсудить проект")}&body=${encodeURIComponent(draft)}`}
           >
             Открыть письмо <ArrowUpRight size={17} />
           </a>

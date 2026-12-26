@@ -2,7 +2,7 @@
   "name": "Игорь",
   "siteUrl": "https://igor45-ziko.github.io/igor-sites-portfolio/",
   "base": "/igor-sites-portfolio/",
-  "description": "Игорь — разработчик сайтов для мастеров и малого бизнеса. Лендинги, сайты-визитки и каталоги. Шесть открытых демонстрационных проектов.",
+  "description": "Портфолио Игоря для малого бизнеса. Карточки товаров для Wildberries и Ozon, рекламные баннеры, сайты и сопровождение на Яндекс Картах.",
   "contacts": {
     "telegram": null,
     "email": "bugor781@gmail.com",
@@ -11,9 +11,15 @@
     "vk": null
   },
   "prices": {
+    "cards": "500 ₽ за слайд на Kwork",
+    "graphics": null,
     "landing": null,
     "business": null,
-    "catalog": null
+    "catalog": null,
+    "maps": null,
+    "support": null
   },
-  "priceNote": "Обсуждается после ознакомления с задачей"
+  "priceNote": "Обсуждается после ознакомления с задачей",
+  "kwork": "https://kwork.ru/user/bugor781",
+  "slideUrl": "https://kwork.ru/imagegeneration/54697492/sozdam-prodayushchuyu-infografiku-dlya-kartochki-tovara-wildberries-i-ozon"
 }

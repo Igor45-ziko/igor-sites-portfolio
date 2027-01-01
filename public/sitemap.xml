@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/</loc></url>
+  <url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/services/cards/</loc></url>
+  <url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/services/sites/</loc></url>
+  <url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/services/presentations/</loc></url>
+  <url><loc>https://igor45-ziko.github.io/igor-sites-portfolio/services/ads/</loc></url>
+</urlset>

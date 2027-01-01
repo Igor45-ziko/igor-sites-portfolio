@@ -1512,3 +1512,7 @@ textarea::placeholder {
     font-size: 12px;
   }
 }
+
+.service-pages{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 32px}
+.service-pages a{padding:10px 16px;border:1px solid #bbb;border-radius:32px;font-size:16px;text-decoration:none}
+.service-pages a:hover,.service-pages a:focus-visible{background:#202020;color:white}

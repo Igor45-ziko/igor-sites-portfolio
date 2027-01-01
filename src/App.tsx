@@ -451,6 +451,13 @@ function Services({
   return (
     <section className="services section wrap" id="services">
       <h2>Услуги</h2>
+      <nav className="service-pages" aria-label="Подробно об услугах">
+        <a href={(import.meta.env.MODE === "portable" ? config.siteUrl : import.meta.env.BASE_URL)+"services/cards/"}>Инфографика WB и Ozon</a>
+        <a href={(import.meta.env.MODE === "portable" ? config.siteUrl : import.meta.env.BASE_URL)+"services/sites/"}>Разработка сайтов</a>
+        <a href={(import.meta.env.MODE === "portable" ? config.siteUrl : import.meta.env.BASE_URL)+"services/presentations/"}>Презентации и КП</a>
+        <a href={(import.meta.env.MODE === "portable" ? config.siteUrl : import.meta.env.BASE_URL)+"services/ads/"}>Рекламный дизайн</a>
+        <a download="portfolio-igor.pdf" href={(import.meta.env.MODE === "portable" ? config.siteUrl : import.meta.env.BASE_URL)+"portfolio-igor.pdf"}>Скачать портфолио · PDF</a>
+      </nav>
       <div className="service-grid">
         {services.map((s, i) => {
           const Icon = serviceIcons[i];
@@ -544,10 +551,11 @@ function Prices({ discuss }: { discuss: Discuss }) {
 }
 function Contact({ discuss }: { discuss: Discuss }) {
   const [status, copy] = useState("");
-  async function copyEmail() {
+  async function copyEmail(address: string) {
     try {
-      await navigator.clipboard.writeText(contact.email);
-      copy("Адрес скопирован");
+      await navigator.clipboard.writeText(address);
+      window.dispatchEvent(new Event("email_copied"));
+      copy("Адрес скопирован: " + address);
     } catch {
       copy("Выделите адрес и скопируйте вручную");
     }
@@ -577,13 +585,19 @@ function Contact({ discuss }: { discuss: Discuss }) {
           <button
             type="button"
             aria-label="Скопировать почту"
-            onClick={copyEmail}
+            onClick={() => copyEmail(contact.email)}
           >
-            {status.startsWith("Адрес") ? (
+            {status === "Адрес скопирован: " + contact.email ? (
               <Check size={18} />
             ) : (
               <Copy size={18} />
             )}
+          </button>
+          <a href={"mailto:" + contact.yandex} aria-label={"Яндекс Почта — " + contact.yandex}>
+            <Mail size={21} />{contact.yandex}
+          </a>
+          <button type="button" aria-label="Скопировать Яндекс Почту" onClick={() => copyEmail(contact.yandex)}>
+            {status === "Адрес скопирован: " + contact.yandex ? <Check size={18} /> : <Copy size={18} />}
           </button>
           <a href={config.kwork} target="_blank" rel="noopener noreferrer">
             Профиль Kwork <ArrowUpRight size={18} />
@@ -617,7 +631,7 @@ export default function App() {
     example?: string;
   } | null>(null);
   const [filter, setFilter] = useState<Filter>(() => {
-    const requested = new URLSearchParams(window.location.search).get("show");
+    const requested = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("show");
     return requested && Object.hasOwn(filters, requested)
       ? (requested as Filter)
       : "all";

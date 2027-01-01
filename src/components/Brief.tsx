@@ -45,7 +45,7 @@ export default function Brief({
       <h2 id="brief-title">Обсудить проект</h2>
       <p className="dialog-description">
         Откройте готовое письмо и отправьте его в своей почте. Можно также
-        скопировать текст и написать на {config.contacts.email}.
+        скопировать текст и выбрать один из двух адресов.
       </p>
       <label className="field">
         Какая услуга нужна
@@ -120,7 +120,7 @@ export default function Brief({
             Открыть Telegram <ArrowUpRight size={17} />
           </a>
         )}
-        {config.contacts.email && (
+        {[config.contacts.email, config.contacts.yandex].map((email) => (
           <a
             onClick={(e) => {
               if (task.trim().length < 10) {
@@ -129,11 +129,11 @@ export default function Brief({
                 textarea.current?.focus();
               }
             }}
-            href={`mailto:${config.contacts.email}?subject=${encodeURIComponent(choice?.name ?? "Обсудить проект")}&body=${encodeURIComponent(draft)}`}
+            key={email} href={`mailto:${email}?subject=${encodeURIComponent(choice?.name ?? "Обсудить проект")}&body=${encodeURIComponent(draft)}`}
           >
-            Открыть письмо <ArrowUpRight size={17} />
+            {email === config.contacts.email ? "Открыть письмо · Gmail" : "Написать на Яндекс Почту"} <ArrowUpRight size={17} />
           </a>
-        )}
+        ))}
       </div>
     </Dialog>
   );
